@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jugadores</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="js/jquery-3.7.1.js"></script>
+  </head>
+  <body
+    class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-6"
+  >
+  <div class="" id="btn">
+
+  </div>
+    <div id="tablaContainer" class="w-full max-w-4xl"></div>
+  </body>
+  <script>
+    const url = "https://apiapuestas.azurewebsites.net/";
+
+    $(document).ready(function () {
+      const params = new URLSearchParams(window.location.search);
+      const idEquipo = params.get("id");
+      if (idEquipo) {
+        loadJugadores(idEquipo);
+
+        let $div = $("<div>").addClass(" my-5");
+        let $button = $("<button>")
+          .text("Volver")
+          .on("click", function () {
+            window.location.href = "equipos.html?id=" + idEquipo;
+          })
+          .addClass(
+            " bg-green-500 px-3 rounded-full text-white hover:cursor-pointer hover:bg-green-600 shadow transition-all"
+          );
+
+        $div.append($button);
+        $("#btn").append($div);
+      }
+    });
+
+    function loadJugadores(idEquipo) {
+      let request = "api/Jugadores/JugadoresEquipos/" + idEquipo;
+
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          crearTablaJugadores(data);
+        },
+      });
+    }
+
+    function crearTablaJugadores(jugadores) {
+      // Crear elementos principales
+      let $tabla = $("<table>").addClass(
+        "min-w-full bg-white rounded-2xl shadow-lg overflow-hidden"
+      );
+
+      let $thead = $("<thead>").addClass(
+        "bg-gray-200 text-gray-700 uppercase text-sm"
+      );
+      let $tbody = $("<tbody>");
+
+      // Cabecera de la tabla
+      let $filaCabecera = $("<tr>");
+      $filaCabecera.append(
+        $("<th>").addClass("py-3 px-4 text-left").text("Imagen")
+      );
+      $filaCabecera.append(
+        $("<th>").addClass("py-3 px-4 text-left").text("Nombre")
+      );
+      $filaCabecera.append(
+        $("<th>").addClass("py-3 px-4 text-left").text("Acciones")
+      );
+      $thead.append($filaCabecera);
+
+      // Filas del cuerpo
+      jugadores.forEach((jugador) => {
+        let $fila = $("<tr>").addClass(
+          "border-b border-gray-100 hover:bg-gray-50 transition"
+        );
+
+        let $celdaImagen = $("<td>").addClass("py-3 px-4");
+        let $img = $("<img>", {
+          src: jugador.imagen,
+          alt: jugador.nombre,
+          class: "w-14 h-14 object-cover rounded-full shadow",
+        });
+        $celdaImagen.append($img);
+
+        let $celdaNombre = $("<td>")
+          .addClass("py-3 px-4 font-medium text-gray-800")
+          .text(jugador.nombre);
+
+        let $celdaAcciones = $("<td>").addClass("py-3 px-4");
+        let $enlace = $("<a>", {
+          href: `detalles.html?id=${jugador.idJugador}`,
+          text: "Ver detalles",
+          class:
+            "inline-block bg-blue-500 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-600 transition",
+        });
+        $celdaAcciones.append($enlace);
+
+        // Añadir celdas a la fila
+        $fila.append($celdaImagen, $celdaNombre, $celdaAcciones);
+
+        // Añadir fila al tbody
+        $tbody.append($fila);
+      });
+
+      // Montar tabla
+      $tabla.append($thead, $tbody);
+
+      // Insertar en el contenedor
+      $("#tablaContainer").html($tabla);
+    }
+  </script>
+</html>
